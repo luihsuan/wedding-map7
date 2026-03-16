@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邦恆 ❤️ 羿瑄 婚禮座位查詢</title>
+    <style>
+        :root {
+            --primary-pink: #fce4ec;
+            --dark-pink: #f06292;
+            --rose-gold: #d4af37;
+            --wedding-red: #b71c1c;
+        }
+
+        body { 
+            font-family: 'PingFang TC', 'STHeiti', 'Microsoft JhengHei', sans-serif; 
+            background: linear-gradient(135deg, #fff5f7 0%, #fce4ec 100%);
+            color: #5d4037; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 標題區 */
+        .header { text-align: center; margin-bottom: 15px; }
+        .couple-names { font-size: 28px; font-weight: bold; margin: 5px 0; color: #c2185b; }
+        .header h1 { color: #ad1457; margin-bottom: 5px; font-size: 22px; letter-spacing: 2px; }
+
+        /* 搜尋框 */
+        .search-box { 
+            background: white; 
+            padding: 8px 8px 8px 20px; 
+            border-radius: 50px; 
+            box-shadow: 0 10px 25px rgba(240, 98, 146, 0.2); 
+            width: 90%; 
+            max-width: 400px; 
+            display: flex; 
+            margin-bottom: 15px;
+            border: 1px solid #f8bbd0;
+        }
+        input { flex: 1; border: none; outline: none; font-size: 16px; background: transparent; color: #880e4f; }
+        button { 
+            padding: 10px 25px; border: none; border-radius: 25px; 
+            background: linear-gradient(to right, #f06292, #ec407a); 
+            color: white; cursor: pointer; font-size: 16px; font-weight: bold;
+        }
+
+        #message { margin-top: 5px; font-weight: bold; color: #ad1457; text-align: center; min-height: 85px; line-height: 1.6; font-size: 16px; }
+
+        /* 地圖區域 - 圓滿B廳直式佈局 */
+        .map-container { 
+            position: relative; 
+            width: 360px; 
+            height: 600px; 
+            background: rgba(255, 255, 255, 0.85); 
+            border: 2px solid #f8bbd0; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); 
+            overflow: hidden;
+        }
+        
+        .stage { 
+            position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+            width: 200px; height: 35px; 
+            background: #8d6e63; color: white; display: flex; align-items: center; 
+            justify-content: center; font-size: 14px; letter-spacing: 5px;
+            border-radius: 0 0 15px 15px;
+        }
+        
+        .red-carpet { 
+            position: absolute; left: 130px; top: 130px; width: 36px; height: 440px; 
+            background: linear-gradient(to bottom, #b71c1c, #d32f2f); 
+            color: rgba(255,255,255,0.6); text-align: center; 
+            font-size: 11px; writing-mode: vertical-rl; padding-top: 10px;
+            z-index: 1; opacity: 0.8;
+        }
+
+        .table { 
+            position: absolute; width: 50px; height: 50px; 
+            border: 1.5px solid #f06292; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 12px; background: white; color: #ad1457;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .table-main { 
+            width: 60px; height: 60px; border: 3px solid var(--rose-gold); 
+            color: var(--wedding-red); font-weight: bold; left: 120px; top: 45px; 
+            font-size: 15px; z-index: 2; background: #fffde7;
+        }
+
+        /* --- 直式版座標佈置 --- */
+        /* 左排 (單數: 14, 16, 18) */
+        #t-14  { left: 10px; top: 100px; }
+        #t-16  { left: 10px; top: 180px; }
+        #t-18  { left: 10px; top: 410px; }
+
+
+        /* 左排 (單數: 2, 6, 8, 10, 12) */
+        #t-2  { left: 65px; top: 130px; }
+        #t-6  { left: 65px; top: 210px; }
+        #t-8  { left: 65px; top: 290px; }
+        #t-10  { left: 65px; top: 370px; }
+        #t-12  { left: 65px; top: 450px; }
+
+
+        /* 右排 (雙數: 1, 3, 5, 7) */
+        #t-1  { left: 180px; top: 130px; }
+        #t-3  { left: 180px; top: 210px; }
+        #t-5  { left: 180px; top: 290px; }
+        #t-7 { left: 180px; top: 370px; }
+
+        /* 右排 (雙數: 9, 11, 13, 15, 17) */
+        #t-9   { left: 235px; top: 100px; }
+        #t-11  { left: 235px; top: 180px; }
+        #t-13  { left: 235px; top: 260px; }
+        #t-15  { left: 235px; top: 340px; }
+        #t-17  { left: 235px; top: 420px; }
+
+
+        /* 右排 (靠牆: 19, 21, 23) */
+        #t-19 { left: 290px; top: 220px; }
+        #t-21 { left: 290px; top: 300px; }
+        #t-23 { left: 290px; top: 380px; }
+
+        /* 閃爍動畫 */
+        @keyframes highlight-ani {
+            0% { transform: scale(1); box-shadow: 0 0 0px #f06292; }
+            50% { transform: scale(1.6); background: #fce4ec; border-color: #d4af37; box-shadow: 0 0 25px #f06292; }
+            100% { transform: scale(1); box-shadow: 0 0 0px #f06292; }
+        }
+        .active { animation: highlight-ani 1s infinite; z-index: 100; font-weight: bold; border-width: 3px; color: #b71c1c; }
+        
+        .footer { margin-top: 15px; font-size: 11px; color: #f48fb1; text-align: center; }
+        .entrance { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 80px; height: 10px; background: #ccc; border-radius: 5px 5px 0 0; font-size: 9px; text-align: center; color: white; line-height: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="couple-names">邦恆 ❤️ 羿瑄</div>
+        <h1>座位查詢系統</h1>
+        <p>請輸入您的姓名查詢座位</p>
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="nameIn" placeholder="請輸入姓名..." onkeypress="if(event.keyCode==13) search()">
+        <button onclick="search()">搜尋</button>
+    </div>
+    <div id="message"></div>
+
+    <div class="map-container">
+        <div class="stage">舞台 STAGE</div>
+        <div class="red-carpet">紅毯 RED CARPET</div>
+        <div class="table table-main" id="t-main">主桌</div>
+
+        <div class="table" id="t-1">1</div><div class="table" id="t-2">2</div><div class="table" id="t-3">3</div>
+        <div class="table" id="t-5">5</div><div class="table" id="t-6">6</div><div class="table" id="t-7">7</div>
+        <div class="table" id="t-8">8</div><div class="table" id="t-9">9</div><div class="table" id="t-10">10</div>
+        <div class="table" id="t-11">11</div><div class="table" id="t-12">12</div><div class="table" id="t-13">13</div>
+        <div class="table" id="t-14">14</div><div class="table" id="t-15">15</div><div class="table" id="t-16">16</div>
+        <div class="table" id="t-17">17</div><div class="table" id="t-18">18</div><div class="table" id="t-19">19</div>
+        <div class="table" id="t-21">21</div><div class="table" id="t-23">23</div>
+
+        <div class="entrance">入口處</div>
+    </div>
+
+    <div class="footer">祝福 邦恆 & 羿瑄 永浴愛河</div>
+
+    <script>
+        // 依照 0316 檔案更新的桌名
+        const tableCards = {
+            "main": "主桌",
+            "1": "世雄長輩",
+            "2": "男方親友",
+            "3": "世鴻+亞慧",
+            "5": "附中摯友",
+            "6": "邦恆同事",
+            "7": "大學摯友",
+            "8": "消防局長官",
+            "9": "世雄堂兄弟",
+            "10": "消防局ING",
+            "11": "寶鈺+堅明",
+            "12": "消防局ING",
+            "13": "世雄表兄弟",
+            "14": "男方親友",
+            "15": "鄰居",
+            "16": "男方親友",
+            "17": "消防局ED",
+            "18": "預備桌",
+            "19": "美玉親戚",
+            "21": "老朋友",
+            "23": "不老會"
+        };
+
+        // 依照 0316 檔案更新的賓客名單
+        const guestData = {
+            "藍忠源": "main", "趙燕姬": "main", "藍祥宇": "main", "賈志文": "main", "藍邦恆": "main", "盧世雄": "main", "李美玉": "main", "盧紹瑋": "main", "張庭雯": "main", "盧羿瑄": "main",
+            "盧羅有": "1", "張水園": "1", "盧金蓮": "1", "黃萬綠": "1", "陳玉美": "1", "黃韋翔": "1", "黃詩涵": "1", "盧葉月琴": "1",
+            "趙燕玉": "2", "葉長源": "2", "葉沛縈": "2", "葉冠昊": "2", "趙燕琴": "2", "賈語嫣": "2", "趙燕麗": "2", "郭治禾": "2", "郭家銘": "2", "郭沁宬": "2",
+            "陳亞慧": "3", "范姜弘": "3", "張連城": "3", "邱秀英": "3", "盧世鴻": "3", "陳美惠": "3", "盧妍安": "3", "盧立鈞": "3", "李羿欣": "3", "葉祐誠": "3",
+            "李怡安": "5", "何偲嘉": "5", "謝亞耘": "5", "林佩穎": "5", "江柏陞": "5", "楊凱翔": "5", "林柏聿": "5", "張家慈": "5", "陳垣任": "5",
+            "張文瀞經理": "6", "曾艷青": "6", "許淑華": "6", "袁巧珆": "6", "洪佩青": "6", "黃怡華": "6", "何承豐": "6", "高維志": "6",
+            "蕭卉汝": "7", "范士育": "7", "藍韋捷": "7", "張慕音": "7", "廖玳維": "7", "曾鈺玲": "7", "林彥廷": "7", "吳信毅": "7", "林有為": "7",
+            "陳崇岳局長": "8", "陳國忠副局長": "8", "黃惠玲主任": "8", "邱君燕主任": "8", "陳政彥": "8", "周奕辰": "8", "陳彥彰": "8",
+            "蔡壽寬": "11", "盧寶鈺": "11", "蔡耀樑": "11", "蔡佳珊": "11", "蔡松霖": "11", "吳錦霞": "11", "蔡堅明": "11", "蔡瑋陞": "11", "蔡瑋文": "11", "蔡瑋峻": "11",
+            "張斐嵐": "10", "徐致翔": "10", "劉芳瑜": "10", "詹詠晴": "10", "方琪嘉": "10", "鍾念庭": "10", "張又心": "10", "劉佳惠": "12",
+            "黃秋香": "9", "陳俊良": "9", "蔡松辰": "9", "陳筱婷": "9", "馬柔華": "9", "盧彥龍": "9", "林亞婷": "9", "盧世浩": "9", "盧宗槿": "9", "楊明珠": "9",
+             "賴韋廷": "12", "郭慈璇": "12", "顏依萍": "12", "蔡郁婷": "12", "周書芸": "12", "陳曉倩": "12", "李竟豪": "12", "戴宜蓁": "12",
+            "葉昱崑": "13", "葉秀汝": "13", "葉桂英": "13", "蔡麗珠": "13", "劉佩雯": "13",
+            "藍秋英": "14", "羅煥彧": "14", "羅文垣": "14", "羅家姈": "14", "藍嘉祥": "16", "賈宇軒": "16", "陳玲珠": "16", "吳佳容": "14",
+            "李吳榮": "15", "黃俊銘": "15", "丁群英": "15", "葉柔坊": "15", "廖佳惠": "15", "陳佳君": "15", "王水山": "15", "吳淑珍": "15", "盧宗陞": "15",
+            "李常先": "16", "張金龍": "16", "詹益修": "16", "詹秀麗": "14", "藍淑美": "14", "黃嘉善": "16",
+            "李孟娟": "17", "戴佳靜": "17", "鄧馨妍": "17", "楊喬涵": "17", "劉憲霖": "17", "管家明": "17", "賴宥蓁": "17", "吳心傑": "17",
+            "李桂": "19", "阿妮": "19", "陳李枝": "19", "陳明舜": "19", "林九興": "19", "李梅": "19", "陳錦珠": "19", "陳柏廷": "19", "蔡泓霖": "19", "黃懷淑": "19",
+            "連天龍": "21", "陳淑貴": "21", "郭永坤": "21", "林生盛": "21", "李阿勉": "21", "范紀年": "21", "李桂蘋": "21", "孫懋瑄": "21", "孫懋瑋": "21",
+            "嚴水清": "23", "葉月鳳": "23", "林再來": "23", "陳麗華": "23", "陳傳": "23", "林麗香": "23", "洪忠義": "23", "吳清惠": "23", "陳政達": "23", "李淑禎": "23"
+        };
+
+        function search() {
+            const val = document.getElementById('nameIn').value.trim();
+            const msg = document.getElementById('message');
+            document.querySelectorAll('.table').forEach(t => t.classList.remove('active'));
+            if (!val) { msg.innerText = "請輸入您的姓名唷！"; return; }
+
+            const foundNames = Object.keys(guestData).filter(name => name.includes(val));
+            if (foundNames.length > 0) {
+                const bestMatch = foundNames[0];
+                const tNum = guestData[bestMatch];
+                const tName = tableCards[tNum];
+                const targetId = (tNum === "main") ? "t-main" : "t-" + tNum;
+                const el = document.getElementById(targetId);
+                if (el) {
+                    el.classList.add('active');
+                    msg.innerHTML = `❤️ 歡迎您，${bestMatch}！ ❤️<br>您的座位在 <span style="font-size:24px; color:#c2185b;">第 ${tNum === 'main' ? '主' : tNum} 桌</span><br><span style="color:#f06292;">(${tName})</span>`;
+                    
+                    // 點擊後自動滾動到地圖相應位置
+                    const map = document.querySelector('.map-container');
+                    map.scrollTo({ top: el.offsetTop - 100, behavior: 'smooth' });
+                }
+            } else {
+                msg.innerText = "找不到姓名，請試試輸入全名或關鍵字！";
+            }
+        }
+    </script>
+</body>
+</html>
